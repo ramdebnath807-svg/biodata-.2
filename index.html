@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Biodata & Interactive Portfolio</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ==================== COLOR GRADING & THEME VARIABLES ==================== */
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --accent: #f59e0b;
+            --neon-cyan: #00f3ff;
+            --bg-body: #0b1120;
+            --bg-card: #131c31;
+            --bg-glass: rgba(19, 28, 49, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(14, 165, 233, 0.25);
+            --shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #d97706;
+            --neon-cyan: #2563eb;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.9);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        /* ==================== RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 22px;
+        }
+
+        section {
+            padding: 85px 0;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: var(--primary);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .section-title h2 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: var(--text-main);
+            position: relative;
+            display: inline-block;
+            padding-bottom: 12px;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            bottom: 0;
+            left: 20%;
+            border-radius: 4px;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        /* ==================== NAVBAR ==================== */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 75px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo i {
+            animation: spinSlow 6s linear infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            text-decoration: none;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .icon-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: rotate(15deg);
+        }
+
+        .edit-mode-btn {
+            background: linear-gradient(135deg, var(--accent), #ea580c);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            transition: var(--transition);
+        }
+
+        .edit-mode-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        /* ==================== HERO SECTION + JARVIS ROTATING HUD ==================== */
+        .hero {
+            padding-top: 130px;
+            padding-bottom: 80px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: radial-gradient(circle at 80% 30%, rgba(14, 165, 233, 0.12), transparent 50%);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid var(--border-color);
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse 1.5s infinite;
+        }
+
+        .hero-content h1 {
+            font-size: 3.1rem;
+            line-height: 1.2;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .hero-content h1 span {
+            background: linear-gradient(90deg, var(--primary), #38bdf8, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .typing-role {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 20px;
+            min-height: 30px;
+        }
+
+        .hero-content p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 26px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            font-size: 0.98rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* JARVIS 3D Rotating Holographic Rings around Photo */
+        .jarvis-avatar-container {
+            position: relative;
+            width: 370px;
+            height: 370px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px dashed var(--primary);
+            box-shadow: 0 0 25px rgba(14, 165, 233, 0.25);
+            animation: spinRight 16s linear infinite;
+        }
+
+        .ring-middle {
+            position: absolute;
+            width: 86%;
+            height: 86%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent);
+            border-bottom-color: var(--primary);
+            animation: spinLeft 9s linear infinite;
+        }
+
+        .ring-inner {
+            position: absolute;
+            width: 74%;
+            height: 74%;
+            border-radius: 50%;
+            border: 2px dotted var(--neon-cyan);
+            animation: spinRight 5s linear infinite;
+        }
+
+        .profile-circle {
+            width: 235px;
+            height: 235px;
+            border-radius: 50%;
+            overflow: hidden;
+            position: relative;
+            border: 4px solid var(--primary);
+            box-shadow: 0 0 30px rgba(14, 165, 233, 0.45);
+            z-index: 2;
+        }
+
+        .profile-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .laser-scanner {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            animation: scanVertical 3s ease-in-out infinite;
+        }
+
+        .change-photo-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 25px;
+            z-index: 5;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: 0.3s;
+        }
+
+        .change-photo-badge:hover {
+            transform: scale(1.1);
+        }
+
+        @keyframes spinRight { 100% { transform: rotate(360deg); } }
+        @keyframes spinLeft { 100% { transform: rotate(-360deg); } }
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        @keyframes scanVertical {
+            0%, 100% { top: 5%; opacity: 0.2; }
+            50% { top: 92%; opacity: 1; }
+        }
+
+        /* ==================== CARDS & BIODATA GRID ==================== */
+        .biodata-grid, .timeline-grid, .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 22px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bio-list {
+            list-style: none;
+        }
+
+        .bio-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--border-color);
+            font-size: 0.96rem;
+            gap: 15px;
+        }
+
+        .bio-list li:last-child {
+            border-bottom: none;
+        }
+
+        .bio-label {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .bio-value {
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        /* Editable Highlight when Edit Mode is Active */
+        [contenteditable="true"] {
+            outline: 2px dashed var(--accent);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--text-main) !important;
+        }
+
+        /* ==================== TIMELINE (STUDY & WORK) ==================== */
+        .timeline-item {
+            position: relative;
+            padding-left: 28px;
+            border-left: 2px solid var(--primary);
+            margin-bottom: 28px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border: 3px solid var(--bg-card);
+            border-radius: 50%;
+            left: -8px;
+            top: 4px;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .timeline-date {
+            display: inline-block;
+            background: rgba(14, 165, 233, 0.15);
+            color: var(--primary);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item h4 {
+            font-size: 1.12rem;
+            margin-bottom: 5px;
+        }
+
+        .timeline-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ==================== PROGRAMS & SKILLS ==================== */
+        .programs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .program-card {
+            text-align: center;
+        }
+
+        .program-icon {
+            width: 70px;
+            height: 70px;
+            background: rgba(14, 165, 233, 0.12);
+            border: 1px solid var(--border-color);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 20px;
+            transition: 0.5s ease;
+        }
+
+        .program-card:hover .program-icon {
+            transform: rotateY(360deg) scale(1.1);
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.5);
+        }
+
+        /* ==================== PHOTO & VIDEO GALLERY ==================== */
+        .gallery-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 8px 22px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .media-item {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .media-item:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .media-item img, .media-item video, .media-item iframe {
+            width: 100%;
+            height: 225px;
+            object-fit: cover;
+            display: block;
+            border: none;
+        }
+
+        .media-caption {
+            padding: 16px;
+        }
+
+        .media-caption h5 {
+            font-size: 1.02rem;
+            margin-bottom: 4px;
+            color: var(--primary);
+        }
+
+        .media-caption p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .upload-box {
+            background: var(--bg-card);
+            border: 2px dashed var(--primary);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        /* ==================== CONTACT SECTION ==================== */
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 22px;
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .contact-info-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .contact-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(14, 165, 233, 0.15);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .contact-details h4 {
+            font-size: 1rem;
+            margin-bottom: 3px;
+        }
+
+        .contact-details a, .contact-details p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            text-decoration: none;
+        }
+
+        .contact-details a:hover {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 0.92rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-size: 0.98rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.25);
+        }
+
+        textarea.form-control {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-whatsapp {
+            background: #10b981;
+            color: #fff;
+        }
+
+        .btn-whatsapp:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* ==================== FOOTER ==================== */
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 32px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .social-links a {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--bg-body);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.75s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 920px) {
+            .hero-grid, .biodata-grid, .timeline-grid, .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .jarvis-avatar-container {
+                order: -1;
+                width: 290px;
+                height: 290px;
+            }
+            .profile-circle {
+                width: 185px;
+                height: 185px;
+            }
+            .hero-content {
+                text-align: center;
+            }
+            .hero-btns {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 75px;
+                left: -100%;
+                width: 100%;
+                background: var(--bg-card);
+                flex-direction: column;
+                padding: 30px 0;
+                border-bottom: 1px solid var(--border-color);
+                transition: 0.3s;
+            }
+            .nav-links.active {
+                left: 0;
+            }
+            .hamburger {
+                display: block;
+            }
+            .hero-content h1 {
+                font-size: 2.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Particle Network Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header>
+        <div class="container navbar">
+            <a href="#home" class="logo">
+                <i class="fas fa-atom"></i>
+                <span>MY PROFILE
+                    
+                </span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#biodata">Biodata</a></li>
+                <li><a href="#education">Study & Work</a></li>
+                <li><a href="#programs">Programs</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <!-- Interactive Button to Fill/Edit Biodata Directly on Page -->
+                <button class="edit-mode-btn" id="editToggleBtn" onclick="toggleEditMode()">
+                    <i class="fas fa-edit"></i> <span id="editBtnText">Fill / Edit Biodata</span>
+                </button>
+
+                <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Theme">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <div class="hamburger" id="hamburger">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    <span>WELCOME TO MY DIGITAL BIODATA & PROFILE</span>
+                </div>
+
+                <h1>Hi, I am <span class="editable" id="heroName">Your Full Name</span></h1>
+
+                <div class="typing-role" id="typingRole"></div>
+
+                <p class="editable" id="heroBio">
+                    Explore my complete personal biodata, what I currently do, how I study, my academic and technical programs, and my photo & video gallery. Feel free to connect with me directly for any project, collaboration, or inquiry.
+                </p>
+
+                <div class="hero-btns">
+                    <a href="#contact" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Message Me
+                    </a>
+                    <a href="#biodata" class="btn btn-outline">
+                        <i class="fas fa-id-card"></i> View Full Biodata
+                    </a>
+                </div>
+            </div>
+
+            <!-- JARVIS Rotating 3D Rings + Profile Photo -->
+            <div class="jarvis-avatar-container">
+                <div class="ring-outer"></div>
+                <div class="ring-middle"></div>
+                <div class="ring-inner"></div>
+                <div class="profile-circle">
+                    <div class="laser-scanner"></div>
+                    <img id="profileImg" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="Profile Picture">
+                </div>
+                <button class="change-photo-badge" title="Change Profile Photo" onclick="document.getElementById('avatarInput').click()">
+                    <i class="fas fa-camera"></i>
+                </button>
+                <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="updateProfilePhoto(event)">
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COMPLETE BIODATA SECTION ==================== -->
+    <section id="biodata" class="reveal">
+        <div class="container">
+            <div class="section-title">
+                <span>Personal Identity</span>
+                <h2>Complete Biodata</h2>
+                <p>Click "Fill / Edit Biodata" at the top anytime to customize your details</p>
+            </div>
+
+            <div class="biodata-grid">
+                <!-- Personal Details Card -->
+                <div class="card">
+                    <h3><i class="fas fa-user-circle"></i> Personal Details</h3>
+                    <ul class="bio-list">
+                        <li>
+                            <span class="bio-label">Full Name:</span>
+                            <span class="bio-value editable" id="bioName">Your Full Name</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Father's Name:</span>
+                            <span class="bio-value editable" id="bioFather">Mr. [Father's Name]</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Date of Birth:</span>
+                            <span class="bio-value editable" id="bioDob">01 January 2000</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Address / City:</span>
+                            <span class="bio-value editable" id="bioAddress">Your City, State, India</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Languages Known:</span>
+                            <span class="bio-value editable" id="bioLang">English, Hindi</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Hobbies & Interests:</span>
+                            <span class="bio-value editable" id="bioHobby">Coding, Web Design, Teaching, Reading</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Current Work & Study Overview -->
+                <div class="card">
+                    <h3><i class="fas fa-bullseye"></i> What I Do & Current Status</h3>
+                    <p class="editable" id="bioSummary" style="color: var(--text-muted); margin-bottom: 16px;">
+                        Currently pursuing higher studies while actively building web projects, practicing programming, and developing instructional materials. Always open to learning new technologies and taking on meaningful work.
+                    </p>
+                    <ul class="bio-list">
+                        <li>
+                            <span class="bio-label">Current Occupation:</span>
+                            <span class="bio-value editable" id="bioWork">Student / Web Developer / Educator</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">How I Study:</span>
+                            <span class="bio-value editable" id="bioStudyStyle">Practical Labs + Structured Digital Notes</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Core Focus Areas:</span>
+                            <span class="bio-value editable" id="bioFocus">Education, HTML/CSS/JS, C Programming</span>
+                        </li>
+                        <li>
+                            <span class="bio-label">Availability:</span>
+                            <span class="bio-value editable" id="bioStatus" style="color: #10b981; font-weight: 600;">Available for Projects & Work</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== STUDY & WORK TIMELINE ==================== -->
+    <section id="education" class="reveal">
+        <div class="container">
+            <div class="section-title">
+                <span>Journey & Routine</span>
+                <h2>How I Study & Current Work</h2>
+                <p>My academic qualifications, study habits, and ongoing work</p>
+            </div>
+
+            <div class="timeline-grid">
+                <!-- Education & Study Method -->
+                <div class="card">
+                    <h3><i class="fas fa-graduation-cap"></i> Education & Study Method</h3>
+                    
+                    <div class="timeline-item">
+                        <span class="timeline-date editable" id="edu1Year">2025 - Present</span>
+                        <h4 class="editable" id="edu1Title">Current Degree / Course (e.g., B.Ed / Bachelor's)</h4>
+                        <p class="editable" id="edu1Desc">Studying at [Your College/University Name]. I focus on deep conceptual understanding, daily revision, and practical execution.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date editable" id="edu2Year">My Study Strategy</span>
+                        <h4 class="editable" id="edu2Title">Smart & Practical Learning Routine</h4>
+                        <p class="editable" id="edu2Desc">I break complex topics into structured notes, build real coding/lab projects, and use digital tools to organize every assignment cleanly.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date editable" id="edu3Year">Previous Qualifications</span>
+                        <h4 class="editable" id="edu3Title">Graduation & Higher Secondary (10+2)</h4>
+                        <p class="editable" id="edu3Desc">Completed Graduation from [University Name] and 12th from [School Name] with strong academic performance.</p>
+                    </div>
+                </div>
+
+                <!-- Work & Projects -->
+                <div class="card">
+                    <h3><i class="fas fa-briefcase"></i> My Current Work & Activities</h3>
+                    
+                    <div class="timeline-item">
+                        <span class="timeline-date editable" id="work1Tag">Primary Work</span>
+                        <h4 class="editable" id="work1Title">Web Design & Interactive Animations</h4>
+                        <p class="editable" id="work1Desc">Creating modern, responsive personal websites, 3D CSS animations, and interactive user interfaces.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date editable" id="work2Tag">Technical Lab Work</span>
+                        <h4 class="editable" id="work2Title">C Programming & Digital Electronics</h4>
+                        <p class="editable" id="work2Desc">Writing clean C programs (arrays, matrices, functions) and performing digital logic lab experiments.</p>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-date editable" id="work3Tag">Academic Work</span>
+                        <h4 class="editable" id="work3Title">Teaching, Instruction & Practicums</h4>
+                        <p class="editable" id="work3Desc">Designing structured lesson plans, educational presentations, and research-backed practicum reports.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROGRAMS SECTION ==================== -->
+    <section id="programs" class="reveal">
+        <div class="container">
+            <div class="section-title">
+                <span>Skills & Programs</span>
+                <h2>My Programs & Specializations</h2>
+                <p>Programs, courses, and technical domains I actively work on</p>
+            </div>
+
+            <div class="programs-grid">
+                <div class="card program-card">
+                    <div class="program-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h4 class="editable" id="prog1Title">Web Development Program</h4>
+                    <p class="editable" id="prog1Desc">Building responsive websites and animated front-end interfaces using HTML5, CSS3, and JavaScript.</p>
+                </div>
+
+                <div class="card program-card">
+                    <div class="program-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h4 class="editable" id="prog2Title">Teaching & Training Program</h4>
+                    <p class="editable" id="prog2Desc">Structured instructional planning, classroom teaching methodologies, and student mentorship.</p>
+                </div>
+
+                <div class="card program-card">
+                    <div class="program-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h4 class="editable" id="prog3Title">Programming & Logic</h4>
+                    <p class="editable" id="prog3Desc">Problem-solving in C language, algorithmic thinking, and digital electronics fundamentals.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PHOTO & VIDEO GALLERY ==================== -->
+    <section id="gallery" class="reveal">
+        <div class="container">
+            <div class="section-title">
+                <span>Media Showcase</span>
+                <h2>Photo & Video Gallery</h2>
+                <p>Add and showcase your photos, project videos, and YouTube links</p>
+            </div>
+
+            <div class="gallery-tabs">
+                <button class="tab-btn active" onclick="filterMedia('all', this)">All Media</button>
+                <button class="tab-btn" onclick="filterMedia('photo', this)">Photos</button>
+                <button class="tab-btn" onclick="filterMedia('video', this)">Videos</button>
+            </div>
+
+            <div class="media-grid" id="mediaGrid">
+                <!-- Photo 1 -->
+                <div class="media-item" data-category="photo">
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=600&q=80" alt="Study & Project">
+                    <div class="media-caption">
+                        <h5>Study & Project Session</h5>
+                        <p>Working on academic research and practical assignments.</p>
+                    </div>
+                </div>
+
+                <!-- Photo 2 -->
+                <div class="media-item" data-category="photo">
+                    <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=80" alt="Workshop">
+                    <div class="media-caption">
+                        <h5>Training & Program Event</h5>
+                        <p>Highlights from a workshop and presentation program.</p>
+                    </div>
+                </div>
+
+                <!-- Video 1 -->
+                <div class="media-item" data-category="video">
+                    <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Introduction Video" allowfullscreen></iframe>
+                    <div class="media-caption">
+                        <h5>My Introduction Video</h5>
+                        <p>A brief video overview of my work, programs, and goals.</p>
+                    </div>
+                </div>
+
+                <!-- Video 2 -->
+                <div class="media-item" data-category="video">
+                    <video controls poster="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80">
+                        <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                        Your browser does not support video playback.
+                    </video>
+                    <div class="media-caption">
+                        <h5>Project Demonstration</h5>
+                        <p>Live screen recording and demo of my recent work.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Photo or Video Box -->
+            <div class="upload-box">
+                <h4 style="margin-bottom: 8px;"><i class="fas fa-cloud-upload-alt" style="color: var(--primary);"></i> Add Your Photos or Videos</h4>
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
+                    Select any image or video from your device to immediately display it in your gallery.
+                </p>
+                <label for="mediaUpload" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Select Photo / Video
+                </label>
+                <input type="file" id="mediaUpload" accept="image/*,video/*" style="display:none" onchange="uploadGalleryMedia(event)">
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CONTACT & MESSAGE SECTION ==================== -->
+    <section id="contact" class="reveal">
+        <div class="container">
+            <div class="section-title">
+                <span>Get In Touch</span>
+                <h2>Contact & Direct Message</h2>
+                <p>Reach out via phone, email, or send a direct message for any work or inquiry</p>
+            </div>
+
+            <div class="contact-grid">
+                <!-- Contact Details -->
+                <div>
+                    <div class="contact-info-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Phone / WhatsApp Number</h4>
+                            <a href="tel:+919876543210" class="editable" id="contactPhone">+91 98765 43210</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Email Address</h4>
+                            <a href="mailto:yourname@gmail.com" class="editable" id="contactEmail">yourname@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Location</h4>
+                            <p class="editable" id="contactLocation">Your City, District, State, India</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direct Message Form -->
+                <div class="card">
+                    <h3><i class="fas fa-paper-plane"></i> Send Me a Direct Message</h3>
+                    <form id="messageForm">
+                        <div class="form-group">
+                            <label for="senderName">Your Name *</label>
+
+                            <input type="text" id="senderName" class="form-control" placeholder="Ram Debnath" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="senderContact">Your Phone Number or Email *</label>
+                            <input type="text" id="senderContact" class="form-control" placeholder="Enter your phone or email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="senderMessage">Your Message / Work Details *</label>
+                            <textarea id="senderMessage" class="form-control" placeholder="Write your message or work details here..." required></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" onclick="sendViaWhatsApp()" class="btn btn-whatsapp">
+                                <i class="fab fa-whatsapp"></i> Send on WhatsApp
+                            </button>
+                            <button type="button" onclick="sendViaEmail()" class="btn btn-primary">
+                                <i class="fas fa-envelope"></i> Send via Email
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="#" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+            </div>
+            <p>© 2026 <strong id="footerName">Your Full Name</strong> | All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // 1. Mobile Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => navLinks.classList.remove('active'));
+        });
+
+        // 2. Dark / Light Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const themeIcon = themeToggle.querySelector('i');
+
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // 3. JARVIS Robotic Typing Animation
+        const roles = [
+            "Student & Lifelong Learner",
+            "Web Developer & UI Creator",
+            "Educator & Program Coordinator",
+            "Tech & Programming Enthusiast"
+        ];
+        let roleIdx = 0;
+        let charIdx = 0;
+        let deleting = false;
+        const typingRoleEl = document.getElementById('typingRole');
+
+        function runTyping() {
+            const current = roles[roleIdx];
+            if (deleting) {
+                typingRoleEl.textContent = "> " + current.substring(0, charIdx - 1) + "|";
+                charIdx--;
+            } else {
+                typingRoleEl.textContent = "> " + current.substring(0, charIdx + 1) + "|";
+                charIdx++;
+            }
+
+            let delay = deleting ? 45 : 85;
+            if (!deleting && charIdx === current.length) {
+                delay = 1800;
+                deleting = true;
+            } else if (deleting && charIdx === 0) {
+                deleting = false;
+                roleIdx = (roleIdx + 1) % roles.length;
+                delay = 350;
+            }
+            setTimeout(runTyping, delay);
+        }
+        runTyping();
+
+        // 4. Interactive Particle Network Background
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Node {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = (Math.random() - 0.5) * 0.6;
+                this.size = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.7)';
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 65; i++) particles.push(new Node());
+
+        function animateNetwork() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 125) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(14, 165, 233, ${0.18 - dist / 700})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateNetwork);
+        }
+        animateNetwork();
+
+        // 5. Scroll Reveal Animation
+        function revealSections() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(el => {
+                const top = el.getBoundingClientRect().top;
+                if (top < window.innerHeight * 0.88) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+        window.addEventListener('scroll', revealSections);
+        revealSections();
+
+        // 6. Live Fill / Edit Biodata Feature (Saves in Browser LocalStorage)
+        let isEditMode = false;
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const editables = document.querySelectorAll('.editable');
+            const btnText = document.getElementById('editBtnText');
+            const btn = document.getElementById('editToggleBtn');
+
+            if (isEditMode) {
+                editables.forEach(el => el.setAttribute('contenteditable', 'true'));
+                btnText.textContent = "Save Biodata";
+                btn.style.background = "#10b981";
+                alert("Edit Mode Enabled! Click on any text (Name, Biodata, Study, Work, Phone, Email) to edit it directly, then click 'Save Biodata'.");
+            } else {
+                editables.forEach(el => {
+                    el.removeAttribute('contenteditable');
+                    if (el.id) {
+                        localStorage.setItem('biodata_' + el.id, el.innerHTML);
+                    }
+                });
+                document.getElementById('footerName').textContent = document.getElementById('heroName').textContent;
+                btnText.textContent = "Fill / Edit Biodata";
+                btn.style.background = "";
+                alert("Your Biodata has been saved!");
+            }
+        }
+
+        // Load Saved Biodata on Page Open
+        window.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.editable').forEach(el => {
+                if (el.id) {
+                    const saved = localStorage.getItem('biodata_' + el.id);
+                    if (saved) el.innerHTML = saved;
+                }
+            });
+            const savedAvatar = localStorage.getItem('biodata_avatar');
+            if (savedAvatar) document.getElementById('profileImg').src = savedAvatar;
+            document.getElementById('footerName').textContent = document.getElementById('heroName').textContent;
+        });
+
+        // 7. Change Profile Photo Directly
+        function updateProfilePhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('profileImg').src = e.target.result;
+                localStorage.setItem('biodata_avatar', e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 8. Gallery Filter
+        function filterMedia(category, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.media-item').forEach(item => {
+                if (category === 'all' || item.getAttribute('data-category') === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 9. Add New Photo or Video to Gallery
+        function uploadGalleryMedia(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const fileURL = URL.createObjectURL(file);
+            const grid = document.getElementById('mediaGrid');
+            const newItem = document.createElement('div');
+            newItem.className = 'media-item';
+
+            if (file.type.startsWith('image/')) {
+                newItem.setAttribute('data-category', 'photo');
+                newItem.innerHTML = `
+                    <img src="${fileURL}" alt="My Photo">
+                    <div class="media-caption">
+                        <h5>My Photo</h5>
+                        <p>${file.name}</p>
+                    </div>
+                `;
+            } else if (file.type.startsWith('video/')) {
+                newItem.setAttribute('data-category', 'video');
+                newItem.innerHTML = `
+                    <video controls src="${fileURL}"></video>
+                    <div class="media-caption">
+                        <h5>Uploaded Video</h5>
+                        <p>${file.name}</p>
+                    </div>
+                `;
+            }
+            grid.prepend(newItem);
+        }
+
+        // 10. Direct WhatsApp Message
+        function sendViaWhatsApp() {
+            const name = document.getElementById('senderName').value.trim();
+            const contact = document.getElementById('senderContact').value.trim();
+            const msg = document.getElementById('senderMessage').value.trim();
+
+            if (!name || !msg) {
+                alert('Please enter your Name and Message.');
+                return;
+            }
+
+            // Reads the phone number from your Contact section automatically
+            const rawPhone = document.getElementById('contactPhone').textContent.replace(/[^0-9]/g, '');
+            const targetPhone = rawPhone || "919876543210";
+
+            const text = `Hello! New message from your Portfolio Website:%0A*Name:* ${name}%0A*Contact:* ${contact}%0A*Message:* ${msg}`;
+            window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank');
+        }
+
+        // 11. Direct Email Message
+        function sendViaEmail() {
+            const name = document.getElementById('senderName').value.trim();
+            const contact = document.getElementById('senderContact').value.trim();
+            const msg = document.getElementById('senderMessage').value.trim();
+
+            if (!name || !msg) {
+                alert('Please enter your Name and Message.');
+                return;
+            }
+
+            const targetEmail = document.getElementById('contactEmail').textContent.trim();
+            const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+            const body = encodeURIComponent(`Name: ${name}\nContact: ${contact}\n\nMessage:\n${msg}`);
+            window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
